@@ -8,6 +8,7 @@ import NewBill from './pages/NewBill';
 import BusinessSettings from './pages/BusinessSettings';
 import TrackKeeper from './pages/TrackKeeper';
 import HelpCenter from './pages/HelpCenter';
+import UserProfile from './pages/UserProfile';
 import CategoryManagement from './pages/CategoryManagement';
 import ProductManagement from './pages/ProductManagement';
 import CustomerManagement from './pages/CustomerManagement';
@@ -55,8 +56,16 @@ function App() {
         setProfileOpen(false);
       }
     }
+    function handleUserUpdated() {
+      const saved = localStorage.getItem('user');
+      if (saved) setUser(JSON.parse(saved));
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('userUpdated', handleUserUpdated);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('userUpdated', handleUserUpdated);
+    };
   }, []);
 
   // If not logged in, show login/signup pages only
@@ -75,6 +84,24 @@ function App() {
   const initials = user.fullName
     ? user.fullName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
     : 'U';
+
+  // Show only the first word of fullName, falling back to the email's local part
+  const firstName = (() => {
+    if (user.fullName && user.fullName.trim()) {
+      const first = user.fullName.trim().split(/\s+/)[0];
+      // If "fullName" was entered as the email, prefer the email's local part
+      if (first.includes('@') && user.email) {
+        const local = user.email.split('@')[0];
+        return local.charAt(0).toUpperCase() + local.slice(1);
+      }
+      return first;
+    }
+    if (user.email) {
+      const local = user.email.split('@')[0];
+      return local.charAt(0).toUpperCase() + local.slice(1);
+    }
+    return 'User';
+  })();
 
   return (
     <div className="appShell">
@@ -125,19 +152,33 @@ function App() {
             <Notifications user={user} />
             <button className="iconBtn" onClick={() => navigate('/settings')} title="Settings">⚙️</button>
             <div className="profileWrapper" ref={profileRef}>
-              <span className="avatar" onClick={() => setProfileOpen(!profileOpen)} title="Profile">{initials}</span>
+              {user.avatar ? (
+                <img
+                  src={user.avatar}
+                  alt={firstName}
+                  className="avatar avatarPhoto"
+                  onClick={() => setProfileOpen(!profileOpen)}
+                  title="Profile"
+                />
+              ) : (
+                <span className="avatar" onClick={() => setProfileOpen(!profileOpen)} title="Profile">{initials}</span>
+              )}
               {profileOpen && (
                 <div className="profileDropdown">
                   <div className="profileHeader">
-                    <div className="profileAvatar">{initials}</div>
+                    {user.avatar ? (
+                      <img src={user.avatar} alt={firstName} className="profileAvatar profileAvatarPhoto" />
+                    ) : (
+                      <div className="profileAvatar">{initials}</div>
+                    )}
                     <div>
-                      <strong>{user.fullName}</strong>
-                      <small>{user.email}</small>
+                      <strong title={firstName}>{firstName}</strong>
+                      <small title={user.email}>{user.email}</small>
                     </div>
                   </div>
                   <hr />
-                  <button onClick={() => { navigate('/settings'); setProfileOpen(false); }}>My Profile</button>
-                  <button onClick={() => { navigate('/settings'); setProfileOpen(false); }}>Business Settings</button>
+                  <button onClick={() => { navigate('/profile'); setProfileOpen(false); }}>👤 My Profile</button>
+                  <button onClick={() => { navigate('/settings'); setProfileOpen(false); }}>🏢 Business Settings</button>
                   <hr />
                   <button className="logoutBtn" onClick={handleLogout}>Logout</button>
                 </div>
@@ -152,6 +193,7 @@ function App() {
             <Route path="/catalog" element={<ProductCatalog />} />
             <Route path="/new-bill" element={<NewBill />} />
             <Route path="/settings" element={<BusinessSettings />} />
+            <Route path="/profile" element={<UserProfile />} />
             <Route path="/track-keeper" element={<TrackKeeper />} />
             <Route path="/help-center" element={<HelpCenter />} />
             <Route path="/products" element={<ProductManagement />} />

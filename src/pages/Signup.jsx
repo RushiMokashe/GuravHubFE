@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { getPhoneError, sanitizePhoneInput } from '../utils/validation';
 import './Auth.css';
 
 const API_BASE = 'http://localhost:8080/api';
@@ -30,6 +31,12 @@ export default function Signup({ onLogin }) {
 
     if (!fullName.trim() || !email.trim() || !password.trim()) {
       setError('Please fill in all required fields.');
+      return;
+    }
+
+    const phoneErr = getPhoneError(phone);
+    if (phoneErr) {
+      setError(phoneErr);
       return;
     }
 
@@ -111,11 +118,18 @@ export default function Signup({ onLogin }) {
               Phone
               <input
                 type="tel"
-                placeholder="+91 98765 43210"
+                inputMode="numeric"
+                placeholder="10-digit number"
+                maxLength={10}
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
                 autoComplete="tel"
               />
+              <span className="fieldHint" style={{ color: phone && phone.length !== 10 ? '#d32f2f' : undefined }}>
+                {phone && phone.length !== 10
+                  ? `Need 10 digits (currently ${phone.length})`
+                  : 'Optional — must be 10 digits if provided'}
+              </span>
             </label>
           </div>
 

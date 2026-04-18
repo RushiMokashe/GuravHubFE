@@ -277,11 +277,12 @@ export default function CategoryManagement() {
               <label className="pmField pmFieldFull">
                 <span>Default Unit</span>
                 <select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })}>
-                  <option value="kg">kg</option>
-                  <option value="units">units</option>
-                  <option value="litre">litre</option>
-                  <option value="gram">gram</option>
-                  <option value="pack">pack</option>
+                  <option value="kg">Kg</option>
+                  <option value="units">Units</option>
+                  <option value="litre">Litre</option>
+                  <option value="gram">Gram</option>
+                  <option value="pack">Pack</option>
+                  <option value="val">pis</option>
                 </select>
               </label>
             </div>

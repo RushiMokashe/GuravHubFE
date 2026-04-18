@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { addToCart, getCartCount } from '../utils/cart';
 import './Page.css';
 
@@ -7,6 +7,7 @@ const API_BASE = 'http://localhost:8080/api';
 
 export default function ProductCatalog() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const activeCategory = searchParams.get('category');
 
   const [products, setProducts] = useState([]);
@@ -71,9 +72,15 @@ export default function ProductCatalog() {
           <p>{description}</p>
         </div>
         {cartCount > 0 && (
-          <div className="cartIndicator">
+          <button
+            type="button"
+            className="cartIndicator"
+            onClick={() => navigate('/new-bill')}
+            title="Go to billing page"
+          >
             🛒 <strong>{cartCount}</strong> item{cartCount !== 1 ? 's' : ''} in bill
-          </div>
+            <span className="cartIndicatorArrow">→</span>
+          </button>
         )}
       </div>
 
@@ -96,7 +103,11 @@ export default function ProductCatalog() {
                   {items.map((item) => (
                     <div key={item.id} className="productCard">
                       <div className="productCardImage">
-                        {meta.icon || '📦'}
+                        {item.image ? (
+                          <img src={item.image} alt={item.name} className="productCardPhoto" />
+                        ) : (
+                          <span className="productCardIcon">{meta.icon || '📦'}</span>
+                        )}
                       </div>
                       <div className="productCardName">{item.name}</div>
                       <div className="productCardPrice">

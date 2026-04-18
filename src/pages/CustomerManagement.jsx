@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { getPhoneError, sanitizePhoneInput } from '../utils/validation';
 import './Page.css';
 
 const API_BASE = 'http://localhost:8080/api';
@@ -74,6 +75,11 @@ export default function CustomerManagement() {
   const handleSave = async () => {
     if (!form.name.trim()) {
       setError('Customer name is required');
+      return;
+    }
+    const phoneErr = getPhoneError(form.phone);
+    if (phoneErr) {
+      setError(phoneErr);
       return;
     }
     setSaving(true);
@@ -271,10 +277,17 @@ export default function CustomerManagement() {
                 <span>Phone Number</span>
                 <input
                   type="tel"
-                  placeholder="+91 98765 43210"
+                  inputMode="numeric"
+                  placeholder="10-digit number"
+                  maxLength={10}
                   value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  onChange={(e) => setForm({ ...form, phone: sanitizePhoneInput(e.target.value) })}
                 />
+                <span className="fieldHint" style={{ fontSize: '0.7rem', color: form.phone && form.phone.length !== 10 ? '#d32f2f' : '#8a9bb8' }}>
+                  {form.phone && form.phone.length !== 10
+                    ? `Need 10 digits (currently ${form.phone.length})`
+                    : 'Optional — must be 10 digits if provided'}
+                </span>
               </label>
 
               <label className="pmField">

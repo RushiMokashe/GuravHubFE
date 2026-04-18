@@ -283,6 +283,268 @@
   justify-content: center;
   font-size: 2.2rem;
   margin-bottom: 0.25rem;
+  overflow: hidden;
+}
+
+.productCardPhoto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+
+.productCardIcon {
+  display: inline-block;
+}
+
+/* Manage Products table thumbnail */
+.pmProductThumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid #e5ecf6;
+  background: #f8fafd;
+}
+
+/* Image upload widget inside Add/Edit Product modal */
+.pmImageUpload {
+  margin-top: 0.35rem;
+}
+
+.pmImageDropzone {
+  width: 100%;
+  background: #f8fafd;
+  border: 2px dashed #c9dcf2;
+  border-radius: 12px;
+  padding: 1.4rem 1rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  transition: all 0.15s;
+  font-family: inherit;
+  color: #3a5070;
+}
+
+.pmImageDropzone:hover {
+  background: #eaf2ff;
+  border-color: #1a5298;
+}
+
+.pmImageDropIcon {
+  font-size: 2rem;
+  margin-bottom: 0.25rem;
+}
+
+.pmImageDropzone strong {
+  font-size: 0.9rem;
+  color: #0b356a;
+}
+
+.pmImageDropzone small {
+  font-size: 0.75rem;
+  color: #6b7fa3;
+}
+
+.pmImagePreviewWrap {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+  background: #f8fafd;
+  border: 1px solid #e5ecf6;
+  border-radius: 12px;
+  padding: 0.7rem;
+}
+
+.pmImagePreview {
+  width: 90px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #e5ecf6;
+  background: #fff;
+}
+
+.pmImagePreviewActions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pmImagePreviewActions .ghostBtn {
+  margin: 0;
+  padding: 0.45rem 0.85rem;
+}
+
+/* User Profile page */
+.profileBanner {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #fff, #f8fafd);
+}
+
+.profileBigAvatar {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0b3c72, #1a5298);
+  color: #fff;
+  display: grid;
+  place-content: center;
+  font-size: 1.8rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(11, 60, 114, 0.2);
+}
+
+/* Profile page avatar wrap (allows the camera badge button) */
+.profileAvatarWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.profileBigPhoto {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 6px 18px rgba(11, 60, 114, 0.2);
+  border: 3px solid #fff;
+}
+
+.profileAvatarEditBtn {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #1a5298;
+  color: #1a5298;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+  box-shadow: 0 2px 8px rgba(11, 60, 114, 0.25);
+  transition: transform 0.15s, background 0.15s;
+}
+
+.profileAvatarEditBtn:hover:not(:disabled) {
+  transform: scale(1.08);
+  background: #eaf2ff;
+}
+
+.profileAvatarEditBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profileAvatarActions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+  flex-wrap: wrap;
+}
+
+/* Top-bar avatar as a photo */
+.avatar.avatarPhoto {
+  padding: 0;
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: none;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #d6e2f1;
+}
+
+.avatar.avatarPhoto:hover {
+  box-shadow: 0 0 0 3px rgba(12, 56, 111, 0.25);
+}
+
+/* Profile dropdown header avatar as a photo */
+.profileAvatar.profileAvatarPhoto {
+  background: none;
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  object-fit: cover;
+  display: block;
+}
+
+.profileBannerInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.profileBannerInfo h2 {
+  margin: 0 0 0.2rem;
+  color: #0a2246;
+  font-size: 1.3rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profileBannerInfo p {
+  margin: 0 0 0.6rem;
+  color: #6b7fa3;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profileRoleBadge {
+  display: inline-block;
+  background: #eaf2ff;
+  color: #1a5298;
+  padding: 0.3rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid #c9dcf2;
+}
+
+.profileInfoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem 2rem;
+}
+
+@media (max-width: 600px) {
+  .profileInfoGrid { grid-template-columns: 1fr; }
+}
+
+.profileInfoRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid #f0f4fa;
+}
+
+.profileInfoLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #6b7fa3;
+  letter-spacing: 0.05em;
+}
+
+.profileInfoValue {
+  font-size: 0.95rem;
+  color: #0a2246;
+  font-weight: 600;
+  word-break: break-word;
 }
 
 .productCardName {
@@ -339,17 +601,40 @@
 }
 
 .cartIndicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   background: #eaf2ff;
   color: #0b356a;
   padding: 0.55rem 0.95rem;
   border-radius: 10px;
   font-size: 0.88rem;
   border: 1px solid #c9dcf2;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.cartIndicator:hover {
+  background: #d4e3f9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(11, 60, 114, 0.15);
 }
 
 .cartIndicator strong {
   color: #1a5298;
   margin: 0 0.2rem;
+}
+
+.cartIndicatorArrow {
+  margin-left: 0.4rem;
+  font-weight: 700;
+  color: #1a5298;
+  transition: transform 0.15s;
+}
+
+.cartIndicator:hover .cartIndicatorArrow {
+  transform: translateX(3px);
 }
 
 .productCardActions {
@@ -946,13 +1231,15 @@
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 240px;
+  width: 280px;
+  max-width: calc(100vw - 1rem);
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   z-index: 100;
   padding: 0.5rem 0;
   animation: dropIn 0.15s ease-out;
+  overflow: hidden;
 }
 
 @keyframes dropIn {
@@ -965,6 +1252,12 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.75rem 1rem;
+  min-width: 0;
+}
+
+.profileHeader > div:not(.profileAvatar) {
+  flex: 1;
+  min-width: 0;
 }
 
 .profileHeader .profileAvatar {
@@ -983,11 +1276,20 @@
   display: block;
   font-size: 0.9rem;
   color: #1a2b4a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .profileHeader small {
+  display: block;
   color: #6b7fa3;
   font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .profileDropdown hr {
@@ -1578,19 +1880,28 @@
 }
 
 .pmFilterSelect {
-  padding: 0.7rem 0.85rem;
+  padding: 0.7rem 2.4rem 0.7rem 0.85rem;
   border: 1.5px solid #d6e2f1;
   border-radius: 10px;
-  background: #fff;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231a5298' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 14px;
   font-size: 0.9rem;
   min-width: 200px;
   cursor: pointer;
-  transition: border-color 0.15s;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  font-family: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .pmFilterSelect:focus {
   outline: none;
   border-color: #1a5298;
+  box-shadow: 0 0 0 3px rgba(26, 82, 152, 0.1);
 }
 
 /* Table card */
@@ -1840,10 +2151,23 @@
   transition: border-color 0.15s, background 0.15s;
 }
 
+/* When billCellInput is a <select>, use the same chevron */
+select.billCellInput {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231a5298' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 12px;
+  cursor: pointer;
+}
+
 .billCellInput:focus {
   outline: none;
   border-color: #1a5298;
-  background: #fff;
+  background-color: #fff;
 }
 
 .billCellInput:disabled {
@@ -1993,7 +2317,21 @@
   background: #f8fafd;
   font-family: inherit;
   box-sizing: border-box;
+  width: 100%;
   transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+/* Custom dropdown arrow inside the field */
+.pmField select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231a5298' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 14px;
+  padding-right: 2.4rem;
+  cursor: pointer;
 }
 
 .pmField input:focus,
@@ -2001,7 +2339,7 @@
 .pmField textarea:focus {
   outline: none;
   border-color: #1a5298;
-  background: #fff;
+  background-color: #fff;
   box-shadow: 0 0 0 3px rgba(26, 82, 152, 0.1);
 }
 

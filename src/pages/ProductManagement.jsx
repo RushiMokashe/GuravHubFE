@@ -1,7 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
+import { fileToCompressedDataUrl } from '../utils/image';
 import './Page.css';
 
 const API_BASE = 'http://localhost:8080/api';
+
+const EMPTY_FORM = { name: '', price: '', category: '', unit: '', description: '', image: '' };
 
 export default function ProductManagement() {
   const [products, setProducts] = useState([]);
@@ -11,8 +14,10 @@ export default function ProductManagement() {
   const [filterCategory, setFilterCategory] = useState('');
 
   const [showFormModal, setShowFormModal] = useState(false);
-  const [form, setForm] = useState({ name: '', price: '', category: '', unit: '', description: '' });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
+  const [imageError, setImageError] = useState('');
+  const fileInputRef = useRef(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -50,9 +55,11 @@ export default function ProductManagement() {
   };
 
   const resetForm = () => {
-    setForm({ name: '', price: '', category: '', unit: '', description: '' });
+    setForm(EMPTY_FORM);
     setEditingId(null);
     setError('');
+    setImageError('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const openAddModal = () => {
@@ -67,11 +74,34 @@ export default function ProductManagement() {
       price: p.price || '',
       category: p.category || '',
       unit: p.unit || '',
-      description: p.description || ''
+      description: p.description || '',
+      image: p.image || ''
     });
     setError('');
+    setImageError('');
     setShowFormModal(true);
     setOpenMenuId(null);
+  };
+
+  const handleImageChange = async (e) => {
+    setImageError('');
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError('Image must be smaller than 5 MB.');
+      return;
+    }
+    try {
+      const dataUrl = await fileToCompressedDataUrl(file, { maxWidth: 600, maxHeight: 600, quality: 0.85 });
+      setForm((prev) => ({ ...prev, image: dataUrl }));
+    } catch (err) {
+      setImageError(err.message || 'Could not read image');
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setForm((prev) => ({ ...prev, image: '' }));
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const closeModal = () => {
@@ -104,7 +134,8 @@ export default function ProductManagement() {
           price: Number(form.price),
           category: form.category,
           unit: form.unit,
-          description: form.description
+          description: form.description,
+          image: form.image
         })
       });
       if (!res.ok) throw new Error('Failed to save product');
@@ -220,7 +251,11 @@ export default function ProductManagement() {
                     <tr key={p.id}>
                       <td>
                         <div className="pmProductCell">
-                          <div className="pmProductIcon">{cat?.icon || '📦'}</div>
+                          {p.image ? (
+                            <img src={p.image} alt={p.name} className="pmProductThumb" />
+                          ) : (
+                            <div className="pmProductIcon">{cat?.icon || '📦'}</div>
+                          )}
                           <div>
                             <div className="pmProductName">{p.name}</div>
                             {p.description && (
@@ -339,6 +374,54 @@ export default function ProductManagement() {
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                 />
               </label>
+
+              <div className="pmField pmFieldFull">
+                <span style={{
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  color: '#3a5070',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
+                  marginBottom: '0.35rem',
+                  display: 'block'
+                }}>Product Image</span>
+
+                <div className="pmImageUpload">
+                  {form.image ? (
+                    <div className="pmImagePreviewWrap">
+                      <img src={form.image} alt="Preview" className="pmImagePreview" />
+                      <div className="pmImagePreviewActions">
+                        <button type="button" className="ghostBtn" onClick={() => fileInputRef.current?.click()}>
+                          Change
+                        </button>
+                        <button type="button" className="iconActionBtn iconDanger" onClick={handleRemoveImage} title="Remove image">
+                          🗑
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="pmImageDropzone"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <span className="pmImageDropIcon">📷</span>
+                      <strong>Click to upload product image</strong>
+                      <small>PNG or JPG, max 5 MB</small>
+                    </button>
+                  )}
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    style={{ display: 'none' }}
+                  />
+                </div>
+
+                {imageError && <div className="authError" style={{ marginTop: '0.5rem' }}>{imageError}</div>}
+              </div>
             </div>
 
             <div className="pmFormActions">

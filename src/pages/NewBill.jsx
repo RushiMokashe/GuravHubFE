@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { getCart, setCart, clearCart } from '../utils/cart';
+import { getPhoneError, sanitizePhoneInput } from '../utils/validation';
 import './Page.css';
 
 const API_BASE = 'http://localhost:8080/api';
@@ -83,6 +84,11 @@ export default function NewBill() {
   const handleSave = async () => {
     if (!customer.trim()) {
       alert('Please enter customer name.');
+      return;
+    }
+    const phoneErr = getPhoneError(phone);
+    if (phoneErr) {
+      alert(phoneErr);
       return;
     }
     if (items.length === 0) {
@@ -196,11 +202,20 @@ export default function NewBill() {
                 <span>Phone Number</span>
                 <input
                   type="tel"
-                  placeholder="+91 98765 43210"
+                  inputMode="numeric"
+                  placeholder="10-digit number"
+                  maxLength={10}
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
                   disabled={!isNewCustomer}
                 />
+                {isNewCustomer && (
+                  <span style={{ fontSize: '0.7rem', color: phone && phone.length !== 10 ? '#d32f2f' : '#8a9bb8' }}>
+                    {phone && phone.length !== 10
+                      ? `Need 10 digits (currently ${phone.length})`
+                      : 'Optional — must be 10 digits if provided'}
+                  </span>
+                )}
               </label>
             </>
           )}
