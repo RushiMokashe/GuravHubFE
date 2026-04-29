@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
+import { invalidateCategories } from '../utils/catalogCache';
+import { recordActivity, getActivities } from '../utils/recentActivity';
 import './Page.css';
 
 const API_BASE = 'http://localhost:8080/api';
@@ -21,14 +23,36 @@ export default function CategoryManagement() {
     fetchCategories();
   }, []);
 
+  // Refetch when voice flows record a category change
+  useEffect(() => {
+    function onActivity() {
+      const latest = getActivities()[0];
+      if (latest && latest.entity === 'category') {
+        fetchCategories();
+      }
+    }
+    window.addEventListener('voiceActivityChanged', onActivity);
+    return () => window.removeEventListener('voiceActivityChanged', onActivity);
+  }, []);
+
   useEffect(() => {
     function handleClickOutside(e) {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setOpenMenuId(null);
       }
     }
+    function handleVoiceCommand(e) {
+      if (e.detail?.action === 'OPEN_ADD_CATEGORY') {
+        openAddModal();
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('voiceCommand', handleVoiceCommand);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('voiceCommand', handleVoiceCommand);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchCategories = async () => {
@@ -92,6 +116,14 @@ export default function CategoryManagement() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to save category');
       closeModal();
+      invalidateCategories();
+      recordActivity({
+        kind: editingId ? 'updated' : 'created',
+        entity: 'category',
+        id: data.id,
+        name: data.name,
+        extra: { unit: data.unit }
+      });
       fetchCategories();
     } catch (err) {
       setError(err.message);

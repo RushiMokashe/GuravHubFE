@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { getPhoneError, sanitizePhoneInput } from '../utils/validation';
+import { recordActivity, getActivities } from '../utils/recentActivity';
 import './Page.css';
 
 const API_BASE = 'http://localhost:8080/api';
@@ -22,14 +23,36 @@ export default function CustomerManagement() {
     fetchCustomers();
   }, []);
 
+  // Refetch when voice flows / one-shot creates touch a customer
+  useEffect(() => {
+    function onActivity() {
+      const latest = getActivities()[0];
+      if (latest && latest.entity === 'customer') {
+        fetchCustomers();
+      }
+    }
+    window.addEventListener('voiceActivityChanged', onActivity);
+    return () => window.removeEventListener('voiceActivityChanged', onActivity);
+  }, []);
+
   useEffect(() => {
     function handleClickOutside(e) {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setOpenMenuId(null);
       }
     }
+    function handleVoiceCommand(e) {
+      if (e.detail?.action === 'OPEN_ADD_CUSTOMER') {
+        openAddModal();
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('voiceCommand', handleVoiceCommand);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('voiceCommand', handleVoiceCommand);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchCustomers = async () => {
@@ -95,7 +118,17 @@ export default function CustomerManagement() {
         body: JSON.stringify(form)
       });
       if (!res.ok) throw new Error('Failed to save customer');
+      const saved = await res.json().catch(() => null);
       closeModal();
+      if (saved) {
+        recordActivity({
+          kind: editingId ? 'updated' : 'created',
+          entity: 'customer',
+          id: saved.id,
+          name: saved.name,
+          extra: { phone: saved.phone || '' }
+        });
+      }
       fetchCustomers();
     } catch (err) {
       setError(err.message);

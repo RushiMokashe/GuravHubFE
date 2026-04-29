@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { addToCart, getCartCount } from '../utils/cart';
+import { getProducts, getCategories } from '../utils/catalogCache';
 import './Page.css';
-
-const API_BASE = 'http://localhost:8080/api';
 
 export default function ProductCatalog() {
   const [searchParams] = useSearchParams();
@@ -17,10 +16,7 @@ export default function ProductCatalog() {
   const [cartCount, setCartCount] = useState(getCartCount());
 
   useEffect(() => {
-    Promise.all([
-      fetch(`${API_BASE}/products`).then((r) => r.ok ? r.json() : []),
-      fetch(`${API_BASE}/categories`).then((r) => r.ok ? r.json() : [])
-    ])
+    Promise.all([getProducts(), getCategories()])
       .then(([p, c]) => {
         setProducts(p);
         setCategories(c);

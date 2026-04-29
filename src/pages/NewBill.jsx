@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { getCart, setCart, clearCart } from '../utils/cart';
 import { getPhoneError, sanitizePhoneInput } from '../utils/validation';
+import { getProducts } from '../utils/catalogCache';
+import { getActivities } from '../utils/recentActivity';
 import './Page.css';
 
 const API_BASE = 'http://localhost:8080/api';
@@ -16,17 +18,39 @@ export default function NewBill() {
   const [items, setItems] = useState(() => getCart());
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
+  // Helper so it can be called both on mount and on activity events
+  const fetchCustomersFresh = () => {
     fetch(`${API_BASE}/customers`)
       .then((res) => res.json())
       .then((data) => setCustomers(data))
       .catch(() => {});
-    fetch(`${API_BASE}/products`)
-      .then((res) => res.json())
-      .then((data) => setProducts(data))
-      .catch(() => {});
+  };
+
+  useEffect(() => {
+    fetchCustomersFresh();
+    // Use the shared catalog cache so we don't re-fetch products on every remount
+    getProducts().then(setProducts);
     // Note: NewBill is the source of truth while user is editing.
     // We do NOT listen to cartUpdated here to avoid a feedback loop.
+  }, []);
+
+  // Refresh the customer dropdown when a new customer was created elsewhere
+  // (voice flow, manual create, etc.) so the dropdown reflects it immediately.
+  useEffect(() => {
+    function onActivity() {
+      const latest = getActivities()[0];
+      if (latest && latest.entity === 'customer') {
+        fetchCustomersFresh();
+      } else if (latest && latest.entity === 'product') {
+        getProducts().then(setProducts);
+      }
+    }
+    window.addEventListener('voiceActivityChanged', onActivity);
+    window.addEventListener('catalogChanged', onActivity);
+    return () => {
+      window.removeEventListener('voiceActivityChanged', onActivity);
+      window.removeEventListener('catalogChanged', onActivity);
+    };
   }, []);
 
   // Sync any changes back to localStorage so cart persists across navigations
@@ -149,6 +173,42 @@ export default function NewBill() {
     setPhone('');
     clearBill();
   };
+
+  // Listen for voice commands that target the bill (SAVE_BILL / DISCARD_BILL)
+  useEffect(() => {
+    function handleVoiceCommand(e) {
+      const detail = e.detail || {};
+      if (detail.action === 'SAVE_BILL') {
+        handleSave();
+      } else if (detail.action === 'DISCARD_BILL') {
+        handleDiscard();
+      }
+    }
+    window.addEventListener('voiceCommand', handleVoiceCommand);
+    return () => window.removeEventListener('voiceCommand', handleVoiceCommand);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, customer, phone, isNewCustomer]);
+
+  // Listen for voice "add to bill" events so if NewBill is already open
+  // the item appears live without a cart round-trip (which would also cause
+  // a feedback loop with the cart-sync useEffect above).
+  useEffect(() => {
+    function handleVoiceAdd(e) {
+      const { product, quantity, price } = e.detail || {};
+      if (!product) return;
+      setItems((prev) => {
+        const idx = prev.findIndex((it) => it.product === product);
+        if (idx !== -1) {
+          return prev.map((it, i) =>
+            i === idx ? { ...it, quantity: (Number(it.quantity) || 0) + (Number(quantity) || 1) } : it
+          );
+        }
+        return [...prev, { product, quantity: Number(quantity) || 1, price: Number(price) || 0 }];
+      });
+    }
+    window.addEventListener('voiceAddItem', handleVoiceAdd);
+    return () => window.removeEventListener('voiceAddItem', handleVoiceAdd);
+  }, []);
 
   // Lock the preview invoice number + date so they don't regenerate on every render.
   // The real, sequential invoice number is assigned by the backend on save.

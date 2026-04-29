@@ -16,15 +16,16 @@ export function setCart(items) {
   window.dispatchEvent(new CustomEvent('cartUpdated'));
 }
 
-export function addToCart(product) {
+export function addToCart(product, qty = 1) {
+  const quantity = Math.max(1, Number(qty) || 1);
   const items = getCart();
   const existingIdx = items.findIndex((i) => i.product === product.name);
   if (existingIdx !== -1) {
-    items[existingIdx].quantity += 1;
+    items[existingIdx].quantity += quantity;
   } else {
     items.push({
       product: product.name,
-      quantity: 1,
+      quantity,
       price: Number(product.price) || 0
     });
   }

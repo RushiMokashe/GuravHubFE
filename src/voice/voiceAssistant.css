@@ -1,0 +1,391 @@
+.voiceAssistant {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 90;       /* below modals (200), so native dropdowns layer on top */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  font-family: inherit;
+}
+
+/* Floating mic button */
+.voiceMicBtn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #0b3c72, #1a5298);
+  color: #fff;
+  font-size: 1.6rem;
+  cursor: pointer;
+  position: relative;
+  box-shadow: 0 6px 24px rgba(11, 60, 114, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.voiceMicBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(11, 60, 114, 0.45);
+}
+
+.voiceMicBtn:active {
+  transform: translateY(0);
+}
+
+.voiceMicBtn.listening {
+  background: linear-gradient(135deg, #d32f2f, #f05b4f);
+  box-shadow: 0 6px 24px rgba(211, 47, 47, 0.5);
+}
+
+.voiceMicBtn.unsupported {
+  background: #6b7fa3;
+  cursor: help;
+}
+
+/* Pulse ring when listening */
+.voicePulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid rgba(240, 91, 79, 0.5);
+  animation: voicePulse 1.2s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes voicePulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* Panel */
+.voicePanel {
+  width: 380px;
+  max-width: calc(100vw - 48px);
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(11, 60, 114, 0.25);
+  overflow: hidden;
+  animation: voicePanelIn 0.18s ease-out;
+  border: 1px solid #e5ecf6;
+}
+
+@keyframes voicePanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.voicePanelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  background: linear-gradient(135deg, #0b3c72, #1a5298);
+  color: #fff;
+}
+
+.voicePanelHeader strong {
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+.voicePanelClose {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: #fff;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+  font-size: 0.85rem;
+  transition: background 0.15s;
+}
+
+.voicePanelClose:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.voiceStatus {
+  padding: 0.9rem 1rem;
+  font-size: 0.9rem;
+  color: #3a5070;
+  background: #f8fafd;
+  border-bottom: 1px solid #e9eff9;
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+  line-height: 1.4;
+}
+
+.voiceStatus.listening {
+  color: #0b356a;
+  font-weight: 600;
+  background: #eaf2ff;
+}
+
+.voiceStatus.error {
+  color: #d32f2f;
+  background: #fdecea;
+}
+
+.voiceResult {
+  padding: 0.7rem 1rem;
+  font-size: 0.85rem;
+  border-bottom: 1px solid #e9eff9;
+  font-weight: 500;
+}
+
+.voiceResult.ok {
+  background: #e8f8ef;
+  color: #057a47;
+}
+
+.voiceResult.warn {
+  background: #fff8e1;
+  color: #8a6d1a;
+}
+
+.voiceHelp {
+  padding: 0.85rem 1rem;
+  background: #fff;
+}
+
+.voiceHelpTitle {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #6b7fa3;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
+}
+
+.voiceHelp ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+
+.voiceHelp li {
+  font-size: 0.82rem;
+  color: #3a5070;
+  margin-bottom: 0.25rem;
+  line-height: 1.4;
+}
+
+.voiceMicBtn.inFlow {
+  background: linear-gradient(135deg, #057a47, #3fb37f);
+  box-shadow: 0 6px 24px rgba(5, 122, 71, 0.45);
+}
+
+/* Chat thread */
+.voiceChat {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: #fff;
+  border-bottom: 1px solid #e9eff9;
+  scrollbar-width: thin;
+  scrollbar-color: #d6e2f1 transparent;
+}
+
+.voiceChat::-webkit-scrollbar {
+  width: 6px;
+}
+
+.voiceChat::-webkit-scrollbar-thumb {
+  background: #d6e2f1;
+  border-radius: 3px;
+}
+
+.voiceChatEmpty {
+  padding: 0.5rem 0.25rem;
+}
+
+.voiceChatEmpty .voiceHelpTitle {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #3a5070;
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.voiceChatEmpty ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.voiceChatEmpty li {
+  font-size: 0.8rem;
+  color: #5b728f;
+  margin-bottom: 0.2rem;
+}
+
+.voiceChatMsg {
+  display: flex;
+  max-width: 85%;
+}
+
+.voiceChatMsg.user {
+  align-self: flex-end;
+}
+
+.voiceChatMsg.assistant {
+  align-self: flex-start;
+}
+
+.voiceChatBubble {
+  padding: 0.55rem 0.75rem;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.voiceChatMsg.user .voiceChatBubble {
+  background: linear-gradient(135deg, #1a5298, #0b3c72);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.voiceChatMsg.assistant .voiceChatBubble {
+  background: #f0f6ff;
+  color: #1a2b4a;
+  border: 1px solid #e3edf9;
+  border-bottom-left-radius: 4px;
+}
+
+.voiceChatMsg.assistant.warn .voiceChatBubble {
+  background: #fff4f0;
+  border-color: #f5d0c5;
+  color: #8a3a1f;
+}
+
+.voiceChatBubble.thinking {
+  font-style: italic;
+  color: #6b7fa3;
+}
+
+/* Flow hint */
+.voiceFlowHint {
+  padding: 0.5rem 0.85rem;
+  background: #f8fafd;
+  color: #6b7fa3;
+  font-size: 0.72rem;
+  border-bottom: 1px solid #e9eff9;
+  text-align: center;
+}
+
+/* Text input row */
+.voiceTextForm {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.55rem 0.6rem;
+  background: #fff;
+  border-top: 1px solid #e9eff9;
+}
+
+.voiceTextInput {
+  flex: 1;
+  border: 1.5px solid #d6e2f1;
+  border-radius: 18px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.88rem;
+  background: #f8fafd;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.voiceTextInput:focus {
+  border-color: #1a5298;
+  background: #fff;
+}
+
+.voiceTextSend {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #0b3c72, #1a5298);
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.85rem;
+  display: grid;
+  place-content: center;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.voiceTextSend:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.voiceTextSend:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.voiceFlowStep {
+  padding: 0.55rem 1rem;
+  background: #f0f6ff;
+  color: #0b356a;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-bottom: 1px solid #e9eff9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.voiceFlowDots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.voiceFlowDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c9dcf2;
+}
+
+.voiceFlowDot.done {
+  background: #057a47;
+}
+
+.voiceFlowDot.active {
+  background: #1a5298;
+  box-shadow: 0 0 0 3px rgba(26, 82, 152, 0.2);
+}
+
+@media (max-width: 600px) {
+  .voiceAssistant {
+    bottom: 16px;
+    right: 16px;
+  }
+
+  .voiceMicBtn {
+    width: 52px;
+    height: 52px;
+    font-size: 1.4rem;
+  }
+}

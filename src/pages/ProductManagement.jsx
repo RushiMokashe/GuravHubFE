@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { fileToCompressedDataUrl } from '../utils/image';
+import { invalidateProducts } from '../utils/catalogCache';
+import { recordActivity, getActivities } from '../utils/recentActivity';
 import './Page.css';
 
 const API_BASE = 'http://localhost:8080/api';
@@ -28,14 +30,36 @@ export default function ProductManagement() {
     fetchAll();
   }, []);
 
+  // Refetch whenever a voice flow records a product or category change
+  useEffect(() => {
+    function onActivity() {
+      const latest = getActivities()[0];
+      if (latest && (latest.entity === 'product' || latest.entity === 'category')) {
+        fetchAll();
+      }
+    }
+    window.addEventListener('voiceActivityChanged', onActivity);
+    return () => window.removeEventListener('voiceActivityChanged', onActivity);
+  }, []);
+
   useEffect(() => {
     function handleClickOutside(e) {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setOpenMenuId(null);
       }
     }
+    function handleVoiceCommand(e) {
+      if (e.detail?.action === 'OPEN_ADD_PRODUCT') {
+        openAddModal();
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('voiceCommand', handleVoiceCommand);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('voiceCommand', handleVoiceCommand);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchAll = async () => {
@@ -139,7 +163,18 @@ export default function ProductManagement() {
         })
       });
       if (!res.ok) throw new Error('Failed to save product');
+      const saved = await res.json().catch(() => null);
       closeModal();
+      invalidateProducts();
+      if (saved) {
+        recordActivity({
+          kind: editingId ? 'updated' : 'created',
+          entity: 'product',
+          id: saved.id,
+          name: saved.name,
+          extra: { price: saved.price, category: saved.category }
+        });
+      }
       fetchAll();
     } catch (err) {
       setError(err.message);
@@ -153,6 +188,7 @@ export default function ProductManagement() {
     if (!confirm('Delete this product? This action cannot be undone.')) return;
     try {
       await fetch(`${API_BASE}/products/${id}`, { method: 'DELETE' });
+      invalidateProducts();
       fetchAll();
     } catch (err) {
       alert('Error: ' + err.message);

@@ -18,6 +18,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import GlobalSearch from './components/GlobalSearch';
 import Notifications from './components/Notifications';
+import VoiceAssistant from './voice/VoiceAssistant';
 
 const sidebarItems = [
   { name: 'Sales Terminal', to: '/' },
@@ -203,6 +204,8 @@ function App() {
           </Routes>
         </main>
       </div>
+
+      <VoiceAssistant onLogout={handleLogout} />
     </div>
   );
 }

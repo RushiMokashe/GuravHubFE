@@ -31,8 +31,19 @@ export default function GlobalSearch() {
         setOpen(false);
       }
     }
+    function handleVoiceSearch(e) {
+      const q = e.detail;
+      if (typeof q === 'string' && q.trim()) {
+        handleSearch(q.trim());
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('voiceSearch', handleVoiceSearch);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('voiceSearch', handleVoiceSearch);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSearch = (value) => {

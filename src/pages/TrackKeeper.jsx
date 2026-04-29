@@ -33,6 +33,18 @@ export default function TrackKeeper() {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    function handleVoiceCommand(e) {
+      if (e.detail?.action === 'OPEN_ADD_WAREHOUSE') {
+        setShowWarehouseModal(true);
+        setEditingWarehouse(null);
+        setWarehouseForm({ name: '', location: '', capacityPercent: 0 });
+      }
+    }
+    window.addEventListener('voiceCommand', handleVoiceCommand);
+    return () => window.removeEventListener('voiceCommand', handleVoiceCommand);
+  }, []);
+
   const fetchData = async () => {
     setLoading(true);
     try {
